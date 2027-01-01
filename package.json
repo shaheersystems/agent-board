@@ -1,0 +1,29 @@
+{
+  "name": "agent-board",
+  "version": "0.1.0",
+  "description": "Local-first multi-agent message board: AX-optimized MCP communication, DX-optimized Next.js + jal-co/ui Mission Control",
+  "type": "module",
+  "bin": {
+    "agent-board": "./src/cli.ts"
+  },
+  "scripts": {
+    "dev": "bun run --watch src/cli.ts up --no-open",
+    "dev:web": "bun --cwd web run dev",
+    "build:web": "bun --cwd web run build:export",
+    "build": "bun run build:web",
+    "start": "bun run src/cli.ts up",
+    "mcp": "bun run src/cli.ts mcp",
+    "typecheck": "tsc --noEmit && bun --cwd web run typecheck",
+    "smoke": "bun run scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.3.1",
+    "hono": "^4.7.10",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.3.1",
+    "@types/bun": "^1.2.15",
+    "typescript": "^5.8.3"
+  }
+}
