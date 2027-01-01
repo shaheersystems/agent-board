@@ -22,6 +22,31 @@
   --color-ring: var(--accent);
 }
 
+:root {
+  color-scheme: light;
+  /* Extend Beautiful UI curves with canonical motion tokens */
+  --ease-out: var(--ease-out-strong);
+  --ease-in-out: var(--ease-in-out-strong);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Suppress whole-page rubber-band on desktop app shell; keep native feel on inner scrollers */
+@media (pointer: fine) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
 /* Override the striped demo backdrop for the full-bleed Mission Control workspace */
 body {
   background-color: var(--page);
@@ -29,6 +54,164 @@ body {
   color: var(--ink);
 }
 
+/* Prevent iOS Safari zoom on input focus without disabling user zoom */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Native-grade touch responsiveness & no accidental text selection on controls */
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="switch"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+[role="tab"],
+[role="switch"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Reveal-on-hover actions stay accessible on touch devices where :hover doesn't exist */
+@media (hover: none) {
+  .hover-reveal-action {
+    opacity: 1 !important;
+  }
+}
+
+/* Translucent chrome surface with automatic solid fallback for reduced transparency / contrast */
+.chrome-bar {
+  background-color: color-mix(in oklch, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .chrome-bar {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Smooth CSS grid-row accordion for collapsed status groups */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-grid > div {
+  overflow: hidden;
+}
+
+/* Subtle entrance strictly for newly arriving live SSE messages (never initial history) */
+@keyframes message-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-message-arrive {
+  animation: message-arrive 200ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-message-arrive {
+    animation-name: fade-in;
+    animation-duration: 120ms !important;
+  }
+}
+
+/* Subtle semantic card emphasis — tinted continuous hairline ring + soft top wash,
+ * avoiding clipped left-border stripes while preserving smooth hover elevation. */
+.card-signal-orange {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--orange) 5%, var(--surface)) 0%,
+    var(--surface) 46%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--orange) 32%, var(--line)),
+    var(--shadow-sm);
+}
+.card-signal-red {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--red) 4.5%, var(--surface)) 0%,
+    var(--surface) 46%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--red) 30%, var(--line)),
+    var(--shadow-sm);
+}
+.card-signal-accent {
+  background: color-mix(in oklch, var(--accent) 4%, var(--surface));
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--accent) 26%, var(--line)),
+    var(--shadow-sm);
+}
+
+.dark .card-signal-orange {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--orange) 36%, oklch(1 0 0 / 0.11)),
+    0 1px 2px oklch(0 0 0 / 0.2),
+    0 2px 6px oklch(0 0 0 / 0.2);
+}
+.dark .card-signal-red {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--red) 34%, oklch(1 0 0 / 0.11)),
+    0 1px 2px oklch(0 0 0 / 0.2),
+    0 2px 6px oklch(0 0 0 / 0.2);
+}
+.dark .card-signal-accent {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--accent) 32%, oklch(1 0 0 / 0.11)),
+    0 1px 2px oklch(0 0 0 / 0.2),
+    0 2px 6px oklch(0 0 0 / 0.2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-signal-orange:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--orange) 42%, var(--line)),
+      var(--shadow-md);
+  }
+  .card-signal-red:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--red) 40%, var(--line)),
+      var(--shadow-md);
+  }
+  .card-signal-accent:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--accent) 36%, var(--line)),
+      var(--shadow-md);
+  }
+}
+
+/* Keep scrollbars understated and theme-aware */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

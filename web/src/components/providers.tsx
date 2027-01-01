@@ -1,8 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { MotionConfig } from "motion/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 export function Providers({ children }: { children: ReactNode }) {
-  return <TooltipProvider delayDuration={250}>{children}</TooltipProvider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider delayDuration={350} skipDelayDuration={300}>
+        {children}
+      </TooltipProvider>
+    </MotionConfig>
+  );
 }

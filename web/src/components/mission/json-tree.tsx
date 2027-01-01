@@ -38,7 +38,7 @@ function JsonNode({
       valClass = "text-green";
       display = `"${value}"`;
     } else if (typeof value === "number") {
-      valClass = "text-orange";
+      valClass = "text-orange tabular-nums";
     } else if (typeof value === "boolean") {
       valClass = "text-accent-ink";
     } else if (value === null || value === undefined) {
@@ -47,7 +47,7 @@ function JsonNode({
     }
 
     return (
-      <div className="flex items-baseline gap-1.5 rounded-[5px] px-1.5 py-0.5 font-mono text-[12px] leading-[18px] hover:bg-hover">
+      <div className="flex items-baseline gap-1.5 rounded-[5px] px-1.5 py-0.5 font-mono text-[12px] leading-[18px] transition-colors duration-100 hover:bg-hover">
         {name !== undefined ? (
           <>
             <span className="shrink-0 text-ink-2">{name}</span>
@@ -64,7 +64,9 @@ function JsonNode({
     : Object.entries(value as Record<string, unknown>);
 
   const filtered = query
-    ? entries.filter(([k, v]) => k.toLowerCase().includes(query.toLowerCase()) || matchesQuery(v, query))
+    ? entries.filter(
+        ([k, v]) => k.toLowerCase().includes(query.toLowerCase()) || matchesQuery(v, query)
+      )
     : entries;
 
   const openBrace = isArray ? "[" : "{";
@@ -74,11 +76,13 @@ function JsonNode({
     <div className="font-mono text-[12px] leading-[18px]">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1 rounded-[5px] px-1 py-0.5 text-left hover:bg-hover"
+        className="flex w-full items-center gap-1 rounded-[5px] px-1 py-0.5 text-left transition-colors duration-100 hover:bg-hover"
       >
         <ChevronRight
-          className={`size-3 shrink-0 text-ink-3 transition-transform duration-150 ${
+          aria-hidden="true"
+          className={`size-3 shrink-0 text-ink-3 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             open ? "rotate-90" : ""
           }`}
         />
@@ -88,9 +92,11 @@ function JsonNode({
             <span className="text-ink-3">:</span>
           </>
         ) : null}
-        <span className="text-ink-3">
+        <span className="text-ink-3 tabular-nums">
           {openBrace}
-          {!open ? ` ${entries.length} ${entries.length === 1 ? "item" : "items"} ${closeBrace}` : ""}
+          {!open
+            ? ` ${entries.length} ${entries.length === 1 ? "item" : "items"} ${closeBrace}`
+            : ""}
         </span>
       </button>
 
@@ -133,37 +139,60 @@ export function JsonTree({
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <div className="min-w-0">
           <div className="truncate text-[13px] font-medium text-ink">{title}</div>
-          {meta ? <div className="font-mono text-[11px] text-ink-3">{meta}</div> : null}
+          {meta ? (
+            <div translate="no" className="font-mono text-[11px] text-ink-3 tabular-nums">
+              {meta}
+            </div>
+          ) : null}
         </div>
-        <Button variant="quiet" size="xs" onClick={copyJson}>
-          {copied ? <Check className="size-3.5 text-green" /> : <Copy className="size-3.5" />}
-          <span>{copied ? "Copied" : "Copy JSON"}</span>
+        <Button variant="quiet" size="xs" onClick={copyJson} className="shrink-0">
+          {copied ? (
+            <Check className="size-3.5 text-green" aria-hidden="true" />
+          ) : (
+            <Copy className="size-3.5" aria-hidden="true" />
+          )}
+          <span className="inline-grid">
+            <span className={`col-start-1 row-start-1 ${copied ? "invisible" : "visible"}`}>
+              Copy JSON
+            </span>
+            <span className={`col-start-1 row-start-1 ${copied ? "visible" : "invisible"}`}>
+              Copied
+            </span>
+          </span>
         </Button>
       </div>
 
       <div className="border-b border-line bg-inset/70 px-3 py-2">
         <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-2.5 size-3.5 text-ink-3" />
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 size-3.5 text-ink-3"
+          />
           <input
-            type="text"
+            type="search"
+            name="json-filter"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Filter JSON keys or values"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter keys or values..."
-            className="h-7 w-full rounded-full bg-surface pr-7 pl-8 text-[12px] text-ink placeholder:text-ink-3 shadow-hairline outline-none focus:ring-2 focus:ring-accent/30"
+            placeholder="Filter keys or values…"
+            className="h-7 w-full rounded-full bg-surface pr-7 pl-8 text-[12px] text-ink placeholder:text-ink-3 shadow-hairline transition-shadow duration-150 outline-none focus:ring-2 focus:ring-accent/35 [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
               type="button"
+              aria-label="Clear JSON filter"
               onClick={() => setQuery("")}
-              className="absolute right-2.5 text-ink-3 hover:text-ink"
+              className="absolute right-2.5 text-ink-3 transition-colors duration-150 hover:text-ink"
             >
-              <X className="size-3" />
+              <X className="size-3" aria-hidden="true" />
             </button>
           ) : null}
         </div>
       </div>
 
-      <div className="max-h-[65vh] overflow-auto p-3">
+      <div translate="no" className="max-h-[65vh] overflow-auto overscroll-contain p-3">
         <JsonNode name="ax_payload" value={data} depth={0} query={query} />
       </div>
     </div>

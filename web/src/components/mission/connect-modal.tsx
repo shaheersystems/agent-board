@@ -43,20 +43,20 @@ export function ConnectModal({ boardId, open, onOpenChange }: ConnectModalProps)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-window bg-surface shadow-overlay sm:max-w-2xl">
-        <DialogHeader className="min-w-0 pr-6">
-          <DialogTitle className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
-            Connect an AI agent
-          </DialogTitle>
-          <DialogDescription className="text-[13px] text-ink-2">
-            Attach Claude Code, Codex, Antigravity, or any MCP client to this board over Streamable HTTP or stdio.
+        <DialogHeader className="min-w-0 pr-8">
+          <DialogTitle>Connect an AI Agent</DialogTitle>
+          <DialogDescription>
+            Attach Claude Code, Codex, Antigravity, or any MCP client to this board over Streamable
+            HTTP or stdio.
           </DialogDescription>
         </DialogHeader>
 
         {!snippets ? (
-          <p className="py-6 text-[13px] text-ink-3">Loading connection snippets...</p>
+          <p className="py-6 text-[13px] text-ink-3">Loading connection snippets…</p>
         ) : (
           <div className="min-w-0 space-y-4">
             <SegmentedControl
+              label="Choose MCP client"
               options={TABS}
               value={tab}
               onChange={setTab}
@@ -116,6 +116,24 @@ export function ConnectModal({ boardId, open, onOpenChange }: ConnectModalProps)
   );
 }
 
+function CopyLabelButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
+  return (
+    <Button variant="quiet" size="xs" onClick={onCopy} className="h-6 shrink-0 px-2">
+      {copied ? (
+        <Check className="size-3 text-green" aria-hidden="true" />
+      ) : (
+        <Copy className="size-3" aria-hidden="true" />
+      )}
+      <span className="inline-grid">
+        <span className={`col-start-1 row-start-1 ${copied ? "invisible" : "visible"}`}>Copy</span>
+        <span className={`col-start-1 row-start-1 ${copied ? "visible" : "invisible"}`}>
+          Copied
+        </span>
+      </span>
+    </Button>
+  );
+}
+
 function CommandBlock({
   label,
   command,
@@ -131,17 +149,14 @@ function CommandBlock({
     <div className="min-w-0 space-y-1.5">
       <span className="block text-[12px] font-medium text-ink-2">{label}</span>
       <div className="overflow-hidden rounded-card bg-inset shadow-hairline">
-        <div className="flex items-center justify-between border-b border-line bg-surface/70 px-3 py-1.5">
+        <div className="flex items-center justify-between border-b border-line bg-surface/75 px-3 py-1.5">
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-3">
-            <Terminal className="size-3" />
+            <Terminal className="size-3" aria-hidden="true" />
             <span>shell</span>
           </span>
-          <Button variant="quiet" size="xs" onClick={onCopy} className="h-6 px-2">
-            {copied ? <Check className="size-3 text-green" /> : <Copy className="size-3" />}
-            <span>{copied ? "Copied" : "Copy"}</span>
-          </Button>
+          <CopyLabelButton copied={copied} onCopy={onCopy} />
         </div>
-        <div className="w-full overflow-x-auto px-3.5 py-3">
+        <div translate="no" className="w-full overflow-x-auto px-3.5 py-3">
           <pre className="m-0 font-mono text-[12px] text-ink">
             <span className="select-none text-ink-3">$ </span>
             {command}
@@ -169,15 +184,12 @@ function SnippetBlock({
     <div className="min-w-0 space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-[12px] font-medium text-ink-2">{label}</span>
-        <Button variant="quiet" size="xs" onClick={onCopy} className="h-6 shrink-0 px-2">
-          {copied ? <Check className="size-3 text-green" /> : <Copy className="size-3" />}
-          <span>{copied ? "Copied" : "Copy"}</span>
-        </Button>
+        <CopyLabelButton copied={copied} onCopy={onCopy} />
       </div>
-      <div className="w-full overflow-hidden rounded-card bg-inset shadow-hairline">
+      <div translate="no" className="w-full overflow-hidden rounded-card bg-inset shadow-hairline">
         <pre
           className={cn(
-            "max-h-56 w-full overflow-auto p-3.5 font-mono text-[12px] leading-relaxed text-ink",
+            "max-h-56 w-full overflow-auto overscroll-contain p-3.5 font-mono text-[12px] leading-relaxed text-ink",
             wrap && "whitespace-pre-wrap break-words"
           )}
         >
